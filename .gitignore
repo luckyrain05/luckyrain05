@@ -1,0 +1,7 @@
+chengtai_wu_resume.pdf
+
+node_modules/
+.next/
+*.tsbuildinfo
+.env*
+next-env.d.ts
