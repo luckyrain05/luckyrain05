@@ -1,4 +1,5 @@
 "use client";
+import { ExperienceList } from "./experience";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
@@ -227,7 +228,7 @@ export default function Home() {
   return (
     <>
       <Intro />
-      <main className="mx-auto w-[90%] md:w-[60%] lg:w-[52%] lg:max-w-[83.2vh] pt-[10%] md:pt-[6%] pb-[200px]">
+      <main className="portfolio mx-auto w-[90%] md:w-[60%] lg:w-[52%] lg:max-w-[83.2vh] pt-[10%] md:pt-[6%] pb-[200px]">
         <header className="grid gap-2 tracking-tight">
           <h1 className="text-4xl">
             <a
@@ -254,7 +255,7 @@ export default function Home() {
         {divider}
         <motion.section {...reveal(1, "work")}>
           <Heading left="EXPERIENCE" right="ROLE" />
-          <Rows items={work} />
+          <ExperienceList items={work} />
         </motion.section>
         <div className="h-20" />
         <motion.section {...reveal(2, "education")}>
