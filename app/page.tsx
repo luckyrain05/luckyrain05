@@ -1,10 +1,10 @@
 "use client";
-import { ExperienceList } from "./experience";
+import { ExperienceList, ProfileCard, ProfileCardLink } from "./experience";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 import { FiMail } from "react-icons/fi";
-import { profile, user, work, education } from "./profile";
+import { profile, user, work, projects, education } from "./profile";
 
 function Intro() {
   const [step, set] = useState(0);
@@ -22,7 +22,7 @@ function Intro() {
         animate={{ opacity: step === 5 ? 0 : 1 }}
         transition={{ duration: 0.6, ease: "easeInOut" }}
       >
-        {["hello", "こんにちは", "สวัสดี", "hola", "你好"][Math.min(step, 4)]}
+        {["नमस्ते",  "hola", "నమస్కారం", "你好", "hello"][Math.min(step, 4)]}
       </motion.div>
     )
   );
@@ -70,26 +70,6 @@ function Heading({ left, right }: { left: string; right: string }) {
 const row =
   "flex items-center gap-1 sm:gap-2 tracking-tighter text-lg md:text-xl transition-opacity duration-300";
 const line = <span className="grow h-px bg-current opacity-0 md:opacity-10" />;
-function Rows({ items }: { items: string[][] }) {
-  return (
-    <div className="rows grid gap-3">
-      {items.map(([name, title, url]) => (
-        <div className={row} key={name}>
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className="mr-3 opacity-80 hover:opacity-100"
-          >
-            {name}
-          </a>
-          {line}
-          <span className="ml-3 text-right opacity-60">{title}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 function Activity() {
   const [days, setDays] = useState<{ date: string; count: number }[]>([]);
   const [commit, setCommit] = useState<{
@@ -180,55 +160,26 @@ function Activity() {
   );
 }
 export default function Home() {
-  const [active, set] = useState("");
-  useEffect(() => {
-    function focusSection() {
-      const sections = Array.from(document.querySelectorAll("section[id]"));
-      const distance = (s: Element) => {
-        const r = s.getBoundingClientRect();
-        return Math.abs(r.top + r.height / 2 - innerHeight / 2);
-      };
-      set(
-        sections
-          .filter(
-            (s) =>
-              s.getBoundingClientRect().bottom > 0 &&
-              s.getBoundingClientRect().top < innerHeight,
-          )
-          .sort((a, b) => distance(a) - distance(b))[0]?.id || "none",
-      );
-    }
-    const timer = setTimeout(() => {
-      focusSection();
-      window.addEventListener("scroll", focusSection);
-    }, 3000);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("scroll", focusSection);
-    };
-  }, []);
   function reveal(i: number, id?: string) {
     return {
       id,
       initial: { opacity: 0.05 },
-      animate: {
-        opacity: id && active && active !== "none" && active !== id ? 0.6 : 1,
+      animate: { opacity: 1 },
+      transition: {
+        delay: 2 + i * 0.2,
+        duration: i === 3 ? 0.9 : 0.8,
+        ease: "easeInOut" as const,
       },
-      transition: active
-        ? { duration: 0.3 }
-        : {
-            delay: 2 + i * 0.2,
-            duration: i === 2 ? 0.9 : 0.8,
-            ease: "easeInOut" as const,
-          },
-      className: id ? "flex flex-col gap-3" : "flex flex-col gap-5",
+      className: "flex flex-col gap-3",
     };
   }
-  const divider = <hr className="my-12 opacity-10" />;
+  const divider = <hr className="my-10 opacity-10" />;
   return (
     <>
       <Intro />
-      <main className="portfolio mx-auto w-[90%] md:w-[60%] lg:w-[52%] lg:max-w-[83.2vh] pt-[10%] md:pt-[6%] pb-[200px]">
+      <main
+        className="mx-auto h-dvh overflow-y-auto overscroll-none w-[90%] md:w-[60%] lg:w-[52%] lg:max-w-[83.2vh] pt-[10%] md:pt-[6%]"
+      >
         <header className="grid gap-2 tracking-tight">
           <h1 className="text-4xl">
             <a
@@ -248,7 +199,7 @@ export default function Home() {
             </a>
           </div>
         </header>
-        {divider}
+        <hr className="my-5 invisible" />
         <motion.section {...reveal(0)}>
           <Activity />
         </motion.section>
@@ -257,12 +208,44 @@ export default function Home() {
           <Heading left="EXPERIENCE" right="ROLE" />
           <ExperienceList items={work} />
         </motion.section>
-        <div className="h-20" />
-        <motion.section {...reveal(2, "education")}>
-          <Heading left="EDUCATION" right="DEGREE" />
-          <Rows items={education} />
+        {divider}
+        <motion.section {...reveal(2, "projects")}>
+          <Heading left="PROJECTS" right="TYPE" />
+          <div className="grid gap-3">
+            {projects.map(({ name, category, description, technologies, link }) => (
+              <ProfileCard key={name} title={name} subtitle={category}>
+                <p>{description}</p>
+                <p>{technologies.join(" · ")}</p>
+                <ProfileCardLink {...link} />
+              </ProfileCard>
+            ))}
+          </div>
         </motion.section>
-        <footer className="mt-28 py-16 flex justify-center gap-8">
+        {divider}
+        <motion.section {...reveal(3, "education")}>
+          <Heading left="EDUCATION" right="DEGREE" />
+          <div className="grid gap-3">
+            {education.map(({ school, degree, url, description, coursework }) => (
+              <ProfileCard key={school} title={school} subtitle={degree}>
+                <p>{description}</p>
+                <div className="grid gap-3 text-sm sm:grid-cols-2 sm:gap-x-5">
+                  {Object.entries(coursework).map(([subject, courses]) => (
+                    <div key={subject}>
+                      <h3 className="mb-1 font-semibold">{subject}</h3>
+                      <ul className="list-disc pl-3 opacity-80 marker:text-[0.6em]">
+                        {courses.map((course) => (
+                          <li key={course}>{course}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <ProfileCardLink label="University website" url={url} />
+              </ProfileCard>
+            ))}
+          </div>
+        </motion.section>
+        <footer className="mt-5 pb-6 flex justify-center gap-8">
           {(
             [
               ["Email", "mailto:" + profile.email, FiMail],
@@ -271,7 +254,7 @@ export default function Home() {
             ] as const
           ).map(([label, url, Icon]) => (
             <a
-              key={label}
+            key={label}
               aria-label={label}
               href={url}
               className="opacity-35 hover:opacity-100 transition-opacity"
