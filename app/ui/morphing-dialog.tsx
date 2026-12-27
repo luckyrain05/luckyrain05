@@ -106,7 +106,10 @@ function MorphingDialogTrigger({
   );
 }
 
-export type MorphingDialogContentProps = {
+export type MorphingDialogContentProps = Pick<
+  React.ComponentProps<typeof motion.div>,
+  "initial" | "animate" | "exit"
+> & {
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
@@ -116,6 +119,7 @@ function MorphingDialogContent({
   children,
   className,
   style,
+  ...animation
 }: MorphingDialogContentProps) {
   const { setIsOpen, isOpen, uniqueId } = useMorphingDialog();
   const containerRef = useRef<HTMLDivElement>(null!);
@@ -172,9 +176,10 @@ function MorphingDialogContent({
 
   return (
     <motion.div
+      {...animation}
       ref={containerRef}
       layoutId={`dialog-${uniqueId}`}
-      className={`overflow-hidden ${className ?? ""}`}
+      className={className}
       style={style}
       role="dialog"
       aria-modal="true"

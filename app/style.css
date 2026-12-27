@@ -1,4 +1,10 @@
 @import "tailwindcss";
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 @font-face {
   font-family: Lora;
   src: url(/fonts/Lora.font);
@@ -33,6 +39,7 @@ h1,
   font-family: Lora, serif;
 }
 .grain {
+  z-index: 62;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -43,11 +50,6 @@ h1,
 [data-theme="dark"] .grain {
   mix-blend-mode: screen;
   opacity: 0.055;
-}
-@media (hover: hover) {
-  .rows:hover > div:not(:hover) {
-    opacity: 0.4;
-  }
 }
 @media (min-width: 768px) {
   body:after {
@@ -73,33 +75,5 @@ h1,
   * {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-@media (min-width: 1024px) {
-  html:has(.portfolio) {
-    overflow: clip;
-  }
-  .portfolio {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    padding-block: clamp(1rem, 100dvh - 700px, min(6vw, 10dvh)) 1.5rem;
-  }
-  .portfolio > :not(#work) {
-    flex-shrink: 0;
-  }
-  .portfolio > hr {
-    margin-block: clamp(1rem, 10dvh - 40px, 3rem);
-  }
-  #work {
-    min-height: 0;
-  }
-  #work + div {
-    height: clamp(2rem, 100dvh - 835px, 5rem);
-  }
-  .portfolio > footer {
-    padding-block: 0;
-    margin-top: clamp(2rem, 100dvh - 900px, 11rem);
   }
 }
